@@ -1,0 +1,546 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>J.A.R.V.I.S. Assistant</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700&family=Inter:wght@400;700&display=swap');
+        
+        body {
+            background-color: #0d1117;
+            color: #ffffff;
+            font-family: 'Inter', sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            height: 100vh;
+            margin: 0;
+            overflow: hidden;
+            position: relative;
+        }
+
+        /* Background animation inspired by the Iron Man screenshot */
+        .background-animation {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            z-index: 0;
+            opacity: 0.1;
+        }
+
+        .background-animation::before,
+        .background-animation::after {
+            content: '';
+            position: absolute;
+            width: 200vw;
+            height: 200vh;
+            background: radial-gradient(circle, rgba(0, 255, 0, 0.5) 0%, rgba(0, 0, 0, 0) 70%),
+                        linear-gradient(45deg, rgba(0, 255, 255, 0.5), rgba(0, 0, 255, 0.5));
+            border-radius: 50%;
+            top: -50%;
+            left: -50%;
+            animation: pulse 15s infinite ease-in-out;
+        }
+
+        .background-animation::after {
+            animation-delay: -7.5s;
+            transform: scale(0.5);
+            background: radial-gradient(circle, rgba(255, 0, 0, 0.5) 0%, rgba(0, 0, 0, 0) 70%),
+                        linear-gradient(-45deg, rgba(255, 255, 0, 0.5), rgba(255, 0, 255, 0.5));
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.5) translate(0, 0); }
+            50% { transform: scale(1) translate(20vw, 20vh); }
+            100% { transform: scale(0.5) translate(0, 0); }
+        }
+
+        .container {
+            z-index: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            max-width: 90%;
+        }
+
+        /* J.A.R.V.I.S. Core Animation */
+        .jarvis-core {
+            position: relative;
+            width: 200px;
+            height: 200px;
+            margin-bottom: 3rem;
+            animation: glow 2s infinite alternate;
+        }
+
+        .jarvis-core .circle {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            border-radius: 50%;
+            border: 2px solid;
+        }
+
+        .jarvis-core .circle.outer {
+            width: 200px;
+            height: 200px;
+            border-color: #00ffff;
+            animation: rotate-slow 10s linear infinite;
+        }
+
+        .jarvis-core .circle.middle {
+            width: 150px;
+            height: 150px;
+            border-color: #00ff00;
+            animation: rotate-medium 8s linear infinite reverse;
+        }
+
+        .jarvis-core .circle.inner {
+            width: 100px;
+            height: 100px;
+            border-color: #ff00ff;
+            animation: rotate-fast 6s linear infinite;
+        }
+
+        .jarvis-core .center-dot {
+            width: 40px;
+            height: 40px;
+            background-color: #00aaff;
+            border-radius: 50%;
+            box-shadow: 0 0 15px #00aaff, 0 0 30px #00aaff, 0 0 45px #00aaff;
+            animation: pulse-dot 2s infinite ease-in-out;
+        }
+
+        @keyframes glow {
+            from { box-shadow: 0 0 10px rgba(0, 255, 255, 0.5), 0 0 20px rgba(0, 255, 255, 0.3); }
+            to { box-shadow: 0 0 20px rgba(0, 255, 255, 0.8), 0 0 40px rgba(0, 255, 255, 0.5); }
+        }
+
+        @keyframes rotate-slow {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        @keyframes rotate-medium {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        @keyframes rotate-fast {
+            from { transform: translate(-50%, -50%) rotate(0deg); }
+            to { transform: translate(-50%, -50%) rotate(360deg); }
+        }
+
+        @keyframes pulse-dot {
+            0% { transform: scale(1); opacity: 1; }
+            50% { transform: scale(1.2); opacity: 0.8; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        #output {
+            background-color: rgba(255, 255, 255, 0.1);
+            border: 2px solid #00ffff;
+            border-radius: 12px;
+            padding: 1.5rem;
+            font-family: 'Orbitron', sans-serif;
+            text-shadow: 0 0 5px #00ffff;
+            min-height: 100px;
+            margin-top: 2rem;
+            font-size: 1.25rem;
+            line-height: 1.6;
+            word-wrap: break-word;
+            box-shadow: 0 0 10px #00ffff;
+        }
+
+        .mic-button {
+            background-color: #ff00ff;
+            border: none;
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 0 15px #ff00ff, 0 0 30px #ff00ff;
+            animation: button-pulse 1.5s infinite;
+        }
+
+        .mic-button:hover {
+            transform: scale(1.1);
+            box-shadow: 0 0 25px #ff00ff, 0 0 50px #ff00ff;
+        }
+        
+        @keyframes button-pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+        
+        .mic-icon {
+            font-size: 2rem;
+            color: #fff;
+        }
+
+        .voice-options {
+            margin-top: 2rem;
+        }
+
+        .voice-options button {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #00ffff;
+            border: 1px solid #00ffff;
+            padding: 0.5rem 1rem;
+            border-radius: 8px;
+            transition: all 0.3s;
+        }
+
+        .voice-options button:hover {
+            background-color: #00ffff;
+            color: #0d1117;
+        }
+
+        .voice-options button.active {
+            background-color: #00ffff;
+            color: #0d1117;
+        }
+    </style>
+</head>
+<body>
+    <div class="background-animation"></div>
+    <div class="container flex flex-col items-center justify-center min-h-screen p-4">
+        <h1 class="text-4xl md:text-5xl font-bold font-['Orbitron'] mb-8 text-center text-[#00ffff] drop-shadow-[0_0_10px_#00ffff]">नमस्ते, मैं जार्विस हूँ।</h1>
+        <p class="text-lg text-gray-300 font-['Inter'] mb-8 text-center">आप मुझसे कुछ भी पूछ सकते हैं, जैसे 'आज का मौसम कैसा है?'</p>
+        <div class="jarvis-core">
+            <div class="circle outer"></div>
+            <div class="circle middle"></div>
+            <div class="circle inner"></div>
+            <div class="circle center-dot"></div>
+        </div>
+
+        <button id="micButton" class="mic-button">
+            <svg class="mic-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 1a3 3 0 0 0-3 3v8a3 3 0 0 0 6 0V4a3 3 0 0 0-3-3z"/>
+                <path d="M19 10v2a7 7 0 0 1-14 0v-2"/>
+                <line x1="12" y1="19" x2="12" y2="23"/>
+                <line x1="8" y1="23" x2="16" y2="23"/>
+            </svg>
+        </button>
+
+        <div id="output" class="w-full max-w-xl text-center">
+            <p id="responseText">मैं आपकी सेवा के लिए तैयार हूँ।</p>
+        </div>
+
+        <div class="voice-options flex flex-wrap justify-center gap-4">
+            <button id="voice1" data-voice-name="Zephyr">आवाज 1</button>
+            <button id="voice2" data-voice-name="Kore">आवाज 2</button>
+            <button id="voice3" data-voice-name="Puck">आवाज 3</button>
+            <button id="voice4" data-voice-name="Charon">आवाज 4</button>
+        </div>
+    </div>
+    
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, onAuthStateChanged, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+        import { setLogLevel } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        // Firebase configuration from the Canvas environment
+        const firebaseConfig = JSON.parse(typeof __firebase_config !== 'undefined' ? __firebase_config : '{}');
+        const appId = typeof __app_id !== 'undefined' ? __app_id : 'default-app-id';
+        const __initial_auth_token = typeof __initial_auth_token !== 'undefined' ? __initial_auth_token : null;
+        
+        // --- Firebase Initialization ---
+        setLogLevel('debug');
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        const db = getFirestore(app);
+        let userId = null;
+
+        // API Key
+        const GEMINI_API_KEY = "AIzaSyBMjkmvPX3UpuZ386Nwi8ZzH1dBk7MfxlY";
+
+        // --- DOM Elements ---
+        const micButton = document.getElementById('micButton');
+        const responseTextElement = document.getElementById('responseText');
+        const voiceOptionButtons = document.querySelectorAll('.voice-options button');
+
+        let isListening = false;
+        let recognition = null;
+        let selectedVoice = "Kore"; // Default voice
+
+        // --- Event Listeners for Voice Options ---
+        voiceOptionButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                // Remove 'active' class from all buttons
+                voiceOptionButtons.forEach(btn => btn.classList.remove('active'));
+                // Add 'active' class to the clicked button
+                button.classList.add('active');
+                selectedVoice = button.dataset.voiceName;
+            });
+        });
+
+        // Set default active voice
+        document.getElementById('voice2').classList.add('active');
+
+
+        // --- Firebase Auth State Listener ---
+        onAuthStateChanged(auth, async (user) => {
+            if (user) {
+                userId = user.uid;
+                console.log("User authenticated:", userId);
+                await setDoc(doc(db, `artifacts/${appId}/users/${userId}/config`, 'app_config'), {
+                    last_seen: new Date().toISOString()
+                });
+            } else {
+                console.log("User signed out or anonymous.");
+            }
+        });
+
+        // --- Firebase Auth Logic ---
+        async function authenticate() {
+            try {
+                if (__initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                    console.log("Signed in with custom token.");
+                } else {
+                    await signInAnonymously(auth);
+                    console.log("Signed in anonymously.");
+                }
+            } catch (error) {
+                console.error("Authentication error:", error);
+            }
+        }
+
+        // --- Speech Recognition ---
+        if ('SpeechRecognition' in window || 'webkitSpeechRecognition' in window) {
+            recognition = new (window.SpeechRecognition || window.webkitSpeechRecognition)();
+            recognition.continuous = false;
+            recognition.lang = 'en-US'; // Use English for commands
+            recognition.interimResults = false;
+            recognition.maxAlternatives = 1;
+
+            recognition.onstart = () => {
+                isListening = true;
+                micButton.style.animation = 'button-pulse 0.5s infinite';
+                responseTextElement.textContent = "बोलिए, मैं सुन रहा हूँ...";
+            };
+
+            recognition.onresult = (event) => {
+                const transcript = event.results[0][0].transcript.trim().toLowerCase();
+                console.log("Recognized text:", transcript);
+                handleCommand(transcript);
+            };
+
+            recognition.onend = () => {
+                isListening = false;
+                micButton.style.animation = 'button-pulse 1.5s infinite';
+            };
+
+            recognition.onerror = (event) => {
+                console.error("Speech recognition error:", event.error);
+                responseTextElement.textContent = `माफ कीजिए, कुछ गड़बड़ हो गई: ${event.error}`;
+                isListening = false;
+                micButton.style.animation = 'button-pulse 1.5s infinite';
+                stopAudioPlayback();
+            };
+
+            micButton.addEventListener('click', () => {
+                if (!isListening) {
+                    stopAudioPlayback();
+                    recognition.start();
+                } else {
+                    recognition.stop();
+                }
+            });
+        } else {
+            responseTextElement.textContent = "माफ कीजिए, आपका ब्राउज़र स्पीच रिकॉग्निशन को सपोर्ट नहीं करता है।";
+            micButton.disabled = true;
+        }
+
+        // --- Command Handling ---
+        function handleCommand(command) {
+            if (command.includes('google open karo')) {
+                speak("ठीक है, मैं गूगल खोल रहा हूँ।");
+                window.open('https://www.google.com', '_blank');
+            } else {
+                callGemini(command);
+            }
+        }
+
+        // --- Gemini API Call ---
+        async function callGemini(prompt) {
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-05-20:generateContent?key=${GEMINI_API_KEY}`;
+            const payload = {
+                contents: [{ parts: [{ text: prompt }] }],
+                systemInstruction: {
+                    parts: [{ text: "आप एक सहायक AI असिस्टेंट हैं, जिसका नाम जार्विस है। हमेशा हिंदी में, एक दोस्त की तरह और संक्षेप में जवाब दें। अपने जवाबों में इमोजी का इस्तेमाल न करें।." }]
+                }
+            };
+
+            responseTextElement.textContent = "सोच रहा हूँ...";
+            console.log("Calling Gemini API with prompt:", prompt);
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                    const errorData = await response.json();
+                    throw new Error(`API error: ${errorData.error.message}`);
+                }
+
+                const result = await response.json();
+                const text = result?.candidates?.[0]?.content?.parts?.[0]?.text || "माफ कीजिए, मैं अभी जवाब नहीं दे सकता।";
+                console.log("Gemini response:", text);
+                responseTextElement.textContent = text;
+                speak(text);
+
+            } catch (error) {
+                console.error("Error calling Gemini API:", error);
+                responseTextElement.textContent = `माफ कीजिए, एक त्रुटि हुई: ${error.message}`;
+            }
+        }
+
+        // --- Text-to-Speech (TTS) ---
+        let audioContext = null;
+        let currentSource = null;
+
+        function stopAudioPlayback() {
+            if (currentSource) {
+                currentSource.stop();
+                currentSource = null;
+            }
+        }
+
+        async function speak(text) {
+            stopAudioPlayback();
+
+            if (!audioContext) {
+                audioContext = new (window.AudioContext || window.webkitAudioContext)();
+            }
+
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key=${GEMINI_API_KEY}`;
+            const payload = {
+                contents: [{
+                    parts: [{ text: text }]
+                }],
+                generationConfig: {
+                    responseModalities: ["AUDIO"],
+                    speechConfig: {
+                        voiceConfig: {
+                            prebuiltVoiceConfig: { voiceName: selectedVoice }
+                        }
+                    }
+                },
+                model: "gemini-2.5-flash-preview-tts"
+            };
+
+            console.log("Calling TTS API with text:", text, "and voice:", selectedVoice);
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+                
+                if (!response.ok) {
+                    throw new Error(`TTS API error: ${response.status} ${response.statusText}`);
+                }
+
+                const result = await response.json();
+                const audioData = result?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.data;
+                const mimeType = result?.candidates?.[0]?.content?.parts?.[0]?.inlineData?.mimeType;
+
+                if (audioData && mimeType && mimeType.startsWith("audio/")) {
+                    const sampleRate = parseInt(mimeType.match(/rate=(\d+)/)[1], 10);
+                    const pcmData = base64ToArrayBuffer(audioData);
+                    const pcm16 = new Int16Array(pcmData);
+                    const wavBlob = pcmToWav(pcm16, sampleRate);
+                    const audioUrl = URL.createObjectURL(wavBlob);
+
+                    const audio = new Audio(audioUrl);
+                    audio.play();
+
+                    audio.onended = () => {
+                        URL.revokeObjectURL(audioUrl);
+                    };
+
+                } else {
+                    console.error("Invalid audio data from TTS API.");
+                }
+
+            } catch (error) {
+                console.error("Error in TTS:", error);
+            }
+        }
+
+        function base64ToArrayBuffer(base64) {
+            const binaryString = atob(base64);
+            const len = binaryString.length;
+            const bytes = new Uint8Array(len);
+            for (let i = 0; i < len; i++) {
+                bytes[i] = binaryString.charCodeAt(i);
+            }
+            return bytes.buffer;
+        }
+
+        function pcmToWav(pcmData, sampleRate) {
+            const numChannels = 1;
+            const bitsPerSample = 16;
+            const bytesPerSample = bitsPerSample / 8;
+            const byteRate = numChannels * sampleRate * bytesPerSample;
+            const blockAlign = numChannels * bytesPerSample;
+
+            const buffer = new ArrayBuffer(44 + pcmData.length * bytesPerSample);
+            const view = new DataView(buffer);
+            let offset = 0;
+
+            function writeString(str) {
+                for (let i = 0; i < str.length; i++) {
+                    view.setUint8(offset + i, str.charCodeAt(i));
+                }
+                offset += str.length;
+            }
+
+            writeString('RIFF'); // ChunkID
+            view.setUint32(offset, 36 + pcmData.length * bytesPerSample, true); offset += 4; // ChunkSize
+            writeString('WAVE'); // Format
+            writeString('fmt '); // Subchunk1ID
+            view.setUint32(offset, 16, true); offset += 4; // Subchunk1Size
+            view.setUint16(offset, 1, true); offset += 2; // AudioFormat (1=PCM)
+            view.setUint16(offset, numChannels, true); offset += 2; // NumChannels
+            view.setUint32(offset, sampleRate, true); offset += 4; // SampleRate
+            view.setUint32(offset, byteRate, true); offset += 4; // ByteRate
+            view.setUint16(offset, blockAlign, true); offset += 2; // BlockAlign
+            view.setUint16(offset, bitsPerSample, true); offset += 2; // BitsPerSample
+            writeString('data'); // Subchunk2ID
+            view.setUint32(offset, pcmData.length * bytesPerSample, true); offset += 4; // Subchunk2Size
+
+            for (let i = 0; i < pcmData.length; i++) {
+                view.setInt16(offset, pcmData[i], true);
+                offset += 2;
+            }
+
+            return new Blob([view], { type: 'audio/wav' });
+        }
+        
+        // --- Initialize App ---
+        window.onload = authenticate;
+    </script>
+</body>
+</html>
+
